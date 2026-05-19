@@ -1,0 +1,26 @@
+# Deploy on Render: https://render.com → New → Blueprint → connect this repo
+services:
+  - type: web
+    name: tutor-timesheet
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/auth/status
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Set your family password in Render dashboard (required for production):
+      - key: APP_PASSWORD
+        sync: false
+      # Optional: fixed secret for Forms/webhooks (auto-generated if omitted)
+      - key: WEBHOOK_SECRET
+        sync: false
+    # Optional: uncomment for persistent session data (~$0.25/GB/month on Render)
+    # disk:
+    #   name: tutor-data
+    #   mountPath: /opt/render/project/src/data
+    #   sizeGB: 1
+    # envVars:
+    #   - key: DATA_DIR
+    #     value: /opt/render/project/src/data
