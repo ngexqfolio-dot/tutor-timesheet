@@ -79,7 +79,12 @@ if ($gh) {
     if ($username) {
         Write-Host "GitHub user: $username" -ForegroundColor Cyan
         $remote = "https://github.com/$username/$repoName.git"
-        $exists = git remote get-url origin 2>$null
+        $exists = $null
+        try {
+            $exists = git remote get-url origin 2>$null
+        } catch {
+            $exists = $null
+        }
 
         if (-not $exists) {
             & $gh repo create $repoName --public --source=. --remote=origin --push 2>&1
