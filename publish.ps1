@@ -87,9 +87,22 @@ if ($gh) {
         }
 
         if (-not $exists) {
-            & $gh repo create $repoName --public --source=. --remote=origin --push 2>&1
-            if ($LASTEXITCODE -ne 0) {
-                git remote add origin $remote 2>$null
+            $repoCreated = $false
+            try {
+                & $gh repo create $repoName --public --source=. --remote=origin --push *> $null
+                if ($LASTEXITCODE -eq 0) {
+                    $repoCreated = $true
+                }
+            } catch {
+                $repoCreated = $false
+            }
+
+            if (-not $repoCreated) {
+                try {
+                    git remote add origin $remote 2>$null
+                } catch {
+                    # origin may already exist in race/retry scenarios
+                }
                 git push -u origin main
             }
         } else {
