@@ -59,8 +59,17 @@ $repoName = "tutor-timesheet"
 $username = $null
 
 if ($gh) {
-    & $gh auth status 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    $authOk = $true
+    try {
+        & $gh auth status *> $null
+        if ($LASTEXITCODE -ne 0) {
+            $authOk = $false
+        }
+    } catch {
+        $authOk = $false
+    }
+
+    if (-not $authOk) {
         Write-Host ""
         Write-Host "Opening GitHub login in browser..." -ForegroundColor Yellow
         & $gh auth login -h github.com -p https -w
